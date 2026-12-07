@@ -127,7 +127,7 @@ details.rev p{margin:8px 0 0;font-size:14.5px}
 <script>
 (function(){
 "use strict";
-var BUILD="2026-12-06 19:11";
+var BUILD="2026-12-06 21:21";
 var KEY="p2550.app.v1";
 var L="ABCD";
 var CH={"1":"Introduction to personality","2":"Measurement and assessment","3":"What is a trait? Allport, Cattell, Eysenck","4":"McCrae and Costa: the Five-Factor Model","5":"The person–situation debate","6":"Extraversion and neuroticism: biological bases","7":"Self-Regulation: Agreeableness and Conscientiousness","8":"Expanding Your Mind: Openness to Experience","9":"The Behavioral Genetics Viewpoint","10":"Stability and Change in Personality Traits","11":"Personality Part II: Validating Personality"};
@@ -296,7 +296,7 @@ function obSave(){try{localStorage.setItem(OKEY,JSON.stringify(OB));}catch(e){}}
 function payload(R,final){
   var items=[],ok=0;
   R.ids.forEach(function(id){var a=R.ans[id],q=BY[id];if(!a||!q)return;var c=a.c===q.a;if(c)ok++;items.push({id:id,chosen:L[a.c],correct:c,guess:!!a.g});});
-  var o={v:1,app:"p2550",test:false,kind:final?"final":"progress",rid:R.started,label:R.label,mode:R.mode,ts:new Date().toISOString(),build:BUILD,answered:items.length,of:R.ids.length,right:ok,code:code(R),items:items};
+  var o={v:1,app:"p2550",test:!!(navigator.webdriver),kind:final?"final":"progress",rid:R.started,label:R.label,mode:R.mode,ts:new Date().toISOString(),build:BUILD,answered:items.length,of:R.ids.length,right:ok,code:code(R),items:items};
   var s=JSON.stringify(o);
   if(s.length>3800){delete o.items;o.items_omitted=true;s=JSON.stringify(o);}
   return s;
@@ -561,7 +561,7 @@ window.addEventListener("online",function(){flush();});
 window.addEventListener("pagehide",function(){flush();});
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")flush();});
 setTimeout(flush,800);
-window.__p2550={state:function(){return S;},storeOK:function(){return storeOK;},bank:BANK,lessons:LESSONS,outbox:function(){return OB;},flush:flush,sendUrl:SEND_URL,render:render};
+window.__p2550={state:function(){return S;},storeOK:function(){return storeOK;},bank:BANK,lessons:LESSONS,outbox:function(){return OB;},flush:flush,sendUrl:SEND_URL,render:render,payload:payload};
 })();
 </script>
 </body>
