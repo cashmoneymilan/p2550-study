@@ -145,7 +145,7 @@ details.rev p{margin:8px 0 0;font-size:14.5px}
 <script>
 (function(){
 "use strict";
-var BUILD="2026-12-13 16:52";
+var BUILD="2026-12-13 18:32";
 var KEY="p2550.app.v1";
 var L="ABCD";
 var CH={"1":"Introduction to personality","2":"Measurement and assessment","3":"What is a trait? Allport, Cattell, Eysenck","4":"McCrae and Costa: the Five-Factor Model","5":"The person–situation debate","6":"Extraversion and neuroticism: biological bases","7":"Self-Regulation: Agreeableness and Conscientiousness","8":"Expanding Your Mind: Openness to Experience","9":"The Behavioral Genetics Viewpoint","10":"Stability and Change in Personality Traits","11":"Personality Part II: Validating Personality"};
@@ -289,6 +289,9 @@ function build(mode,arg){
     var wpr=function(q){var s=status(lat,q.id);return s==="wrong"?0:s==="shaky"?1:s==="new"?2:3;};
     ids=shuffle(BANK.filter(function(q){return q.wk;}),r).sort(function(a,b){return wpr(a)-wpr(b);}).map(function(q){return q.id;});
     label="Weak spots 7-11";
+  }else if(mode==="sprint"){
+    ids=sprintIds(r);
+    label="Final sprint";
   }else if(mode==="extra"){
     var by2=attemptsBy();
     var xs=BANK.filter(function(q){return q.res&&!q.wk&&S.read&&S.read[q.ch]&&!isMastered(q.id,by2);}).map(function(q){var s=status(lat,q.id);return {q:q,p:s==="wrong"?0:s==="shaky"?1:s==="new"?2:3};});
@@ -427,6 +430,7 @@ function renderHome(){
   if(R&&!R.done){var na=Object.keys(R.ans).length;
     h+='<div class="card"><div class="row"><div class="grow"><b>'+esc(R.label)+'</b><div class="small mute">'+na+' of '+R.ids.length+' answered · you were on question '+(R.pos+1)+'</div></div><button class="btn pri" data-a="resume">Resume</button></div></div>';}
   h+='<h1>'+(days>0?days+' day'+(days===1?'':'s')+' to the final':'Game day')+'</h1><p class="mute">110 questions, 10 per chapter. Breadth first: every topic once, then the ones that slipped.</p>';
+  h+=sprintCard();
   h+=weakCard();
   h+='<div class="stats" style="margin-top:14px"><div class="stat"><b>'+seen+'<span style="font-size:13px;color:var(--mute)">/'+ACT.length+'</span></b><span>questions seen</span></div><div class="stat"><b>'+got+'</b><span>solid (right, no guess)</span></div><div class="stat"><b>'+w+'</b><span>weak or guessed</span></div></div>';
   var hAll=BANK.filter(function(q){return !q.res&&q.hard;}).length,hRead=BANK.filter(function(q){return !q.res&&q.hard&&S.read[q.ch];}).length,xRead=BANK.filter(function(q){return q.res&&S.read[q.ch];}).length;
@@ -531,6 +535,28 @@ function renderLearn(ch){
   $("app").innerHTML=shell(h);
 }
 
+/* ---------- final sprint: one core question per Ch 1-6 concept + one per weak-spot concept ---------- */
+function sprintPool(){
+  var mid=BANK.filter(function(q){return q.ch>=1&&q.ch<=6&&q.tier===0&&!q.wk;}),wk=[];
+  WEAK.forEach(function(w){var q=(w.qids||[]).map(function(id){return BY[id];}).filter(function(q){return q&&q.wk;});
+    q.sort(function(a,b){return (b.d||0)-(a.d||0);});if(q.length)wk.push(q[0]);});
+  return {mid:mid,wk:wk};
+}
+function sprintIds(r){
+  var P=sprintPool(),mid=shuffle(P.mid,r).map(function(q){return q.id;}),wk=shuffle(P.wk,r).map(function(q){return q.id;});
+  var out=[],n=mid.length+wk.length,mi=0,wi=0;
+  // spread the weak-spot questions evenly through the shuffled Ch 1-6 questions
+  for(var i=0;i<n;i++){
+    var wantW=wi<wk.length&&(mi>=mid.length||((wi+0.5)*n/wk.length)<=i);
+    if(wantW)out.push(wk[wi++]);else out.push(mid[mi++]);
+  }
+  return out;
+}
+function sprintCard(){
+  var P=sprintPool(),n=P.mid.length+P.wk.length;
+  return '<div class="card" style="margin-top:14px" id="sprintcard"><b>Final sprint</b><div class="small mute" style="margin-top:4px">'+n+' questions: one per concept from Chapters 1\u20136 ('+P.mid.length+'), mixed with one for each of your '+P.wk.length+' weak-spot concepts from Chapters 7\u201311. Shuffled, no repeats. Stop any time with End round and see results.</div><div class="row" style="margin-top:10px"><button class="btn pri" data-a="sprint">Test me \u00b7 '+n+'</button></div></div>';
+}
+
 /* ---------- weak spots page (Ch 7-11) ---------- */
 function weakStats(){
   var lat=latestMap(),o={n:0,seen:0,solid:0,wrong:0,shaky:0};
@@ -633,6 +659,7 @@ document.addEventListener("click",function(e){
   else if(a==="mixed")startRound("mixed");
   else if(a==="weakpage"){S.view="weak";save();render();window.scrollTo(0,0);}
   else if(a==="weaktest")startRound("wk");
+  else if(a==="sprint")startRound("sprint");
   else if(a==="wkjump"){var el2=$("wk-"+el.getAttribute("data-c"));if(el2)el2.scrollIntoView({behavior:"smooth",block:"start"});}
   else if(a==="mock"){var exam=confirm("Hide answers until the end, like the real exam?\n\nOK = exam mode (answers at the end)\nCancel = show each answer as you go");startRound("mock",{exam:exam});}
   else if(a==="chap"){var inc=$("incall")&&$("incall").checked;startRound("chapter",{ch:+el.getAttribute("data-c"),all:inc});}
